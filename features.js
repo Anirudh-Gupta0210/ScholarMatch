@@ -33,6 +33,7 @@
     const api = window.ScholarMatch, schemes = api.schemes;
     const mount = $('#featureMount');
     let compareIds = read(K.compare, []), selectedChecklist = '', chat = [];
+    document.addEventListener('scholarmatch:compare-request',event=>{const id=event.detail?.id;if(!schemeById(id))return;if(!compareIds.includes(id)){if(compareIds.length>=3)compareIds=compareIds.slice(-2);compareIds.push(id);write(K.compare,compareIds);}renderCompare();});
     const saved = () => api.saved || read('scholarmatch.saved.v1', {});
     const profile = () => api.profile || read('scholarmatch.profile.v1', null);
     const evaluation = s => profile() ? api.evaluate(s, profile()) : {scheme:s,status:'potential',passed:[],failed:[],uncertain:['Complete the eligibility checker to compare your answers with listed criteria.']};
