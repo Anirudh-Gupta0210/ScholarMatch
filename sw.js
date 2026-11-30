@@ -1,8 +1,8 @@
-const CACHE = 'scholarmatch-shell-v6';
+const CACHE = 'scholarmatch-shell-v7';
 const BASE = new URL('./', self.registration.scope);
 const FILES = [
-  './', 'index.html', 'styles.css', 'improvements.css', 'features.css', 'student-tools.css', 'qol.css',
-  'app.js', 'language.js', 'features.js', 'student-tools.js', 'qol.js', 'data/scholarships.json',
+  './', 'index.html', 'styles.css', 'improvements.css', 'features.css', 'student-tools.css', 'qol.css', 'routing.css',
+  'app.js', 'language.js', 'features.js', 'student-tools.js', 'qol.js', 'page-router.js', 'data/scholarships.json',
   'privacy.html', 'disclaimer.html', 'about.html', 'help.html', '404.html'
 ].map(path => new URL(path, BASE).href);
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting())));

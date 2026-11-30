@@ -43,7 +43,7 @@
   function buildIndex() {
     const api = window.ScholarMatch, items = [];
     (api?.schemes || []).forEach(s => items.push({ title: s.name, detail: `${s.provider} · ${s.category} · ${s.description}`, type: 'Scholarship', id: s.id }));
-    document.querySelectorAll('.nav-links a[href^="#"], .feature-nav a[href^="#"]').forEach(a => { const target = $(a.getAttribute('href')); if (target) items.push({ title: a.textContent.trim(), detail: target.querySelector('h1,h2,h3')?.textContent || '', type: 'Page', href: a.getAttribute('href') }); });
+    document.querySelectorAll('.nav-links a[data-page-link], .nav-more-menu a[data-tool-link], .feature-nav a[href^="#"]').forEach(a => { const href=a.getAttribute('href'); const target=href?.startsWith('#')?$(href):null; items.push({ title: a.textContent.trim(), detail: target?.querySelector('h1,h2,h3')?.textContent || '', type: 'Page', href }); });
     document.querySelectorAll('#faqs details, .guide-item').forEach(el => { const title = el.querySelector('summary,h3,h4')?.textContent.trim(); if (title) items.push({ title, detail: el.textContent.slice(0, 260), type: el.matches('.guide-item') ? 'Guide' : 'FAQ', href: `#${el.closest('section')?.id || 'faqs'}` }); });
     searchIndex = items;
   }
@@ -55,7 +55,7 @@
   }
   function openSearch() { searchReturnFocus = document.activeElement; buildIndex(); $('#qolSearch').hidden = false; $('#qolSearchInput').value = ''; drawSearch(); $('#qolSearchInput').focus(); }
   function closeSearch() { $('#qolSearch').hidden = true; if (searchReturnFocus?.isConnected) searchReturnFocus.focus(); }
-  function openHit(i) { const x = searchHits[i]; if (!x) return; const hist = [x.title, ...read(RECENT, []).filter(t => t !== x.title)].slice(0, 6); write(RECENT, hist); closeSearch(); if (x.id) window.ScholarMatch?.showDetails(x.id); else if (x.href) { location.hash = x.href; $(x.href)?.scrollIntoView({ behavior: 'smooth' }); } }
+  function openHit(i) { const x = searchHits[i]; if (!x) return; const hist = [x.title, ...read(RECENT, []).filter(t => t !== x.title)].slice(0, 6); write(RECENT, hist); closeSearch(); if (x.id) window.ScholarMatch?.showDetails(x.id); else if (x.href) { if(x.href.includes('?page=')){location.href=x.href;return;} const route=window.ScholarMatchRouter?.routeFor(x.href.slice(1)); if(route){location.href=route;return;} location.hash = x.href; $(x.href)?.scrollIntoView({ behavior: 'smooth' }); } }
   const tour = [
     ['Scholarships', 'Browse the scholarship library, search and filter records, then open a scheme to review its criteria and official source.'],
     ['Eligibility checker', 'Answer the profile questions for a first-pass match. Your draft can resume after a refresh.'],
@@ -76,7 +76,7 @@
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); return; }
       const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
       if (!typing && (e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'e') { e.preventDefault(); exportData(); return; }
-      if (!typing && (e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'd') { e.preventDefault(); location.hash = '#student-dashboard'; return; }
+      if (!typing && (e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'd') { e.preventDefault(); location.href='?page=dashboard'; return; }
       if (e.key === 'Escape') { closeSearch(); if (!$('#qolTour').hidden) closeTour(); }
       if (e.key === '?' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); showTour(); }
       if (!$('#qolSearch').hidden && ['ArrowDown', 'ArrowUp'].includes(e.key)) { e.preventDefault(); hitIndex = (hitIndex + (e.key === 'ArrowDown' ? 1 : searchHits.length - 1)) % Math.max(searchHits.length, 1); drawSearch(); $('.qol-search-hit.active')?.scrollIntoView({ block: 'nearest' }); }

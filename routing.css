@@ -1,0 +1,24 @@
+/* Page-level layout rules for the lightweight query router. */
+[data-route-hidden], [hidden][data-route-hidden] { display: none !important; }
+.nav-links a[aria-current="page"] { color: var(--blue); font-weight: 700; position: relative; }
+.nav-links a[aria-current="page"]::after { content: ""; position: absolute; height: 3px; border-radius: 3px; left: 0; right: 0; bottom: -17px; background: linear-gradient(90deg,#647ff0,#8b68df); }
+.nav-more.route-active > summary { color: var(--blue); font-weight: 700; }
+.nav-more.route-active > summary { position: relative; }
+.nav-more.route-active > summary::after { content: ""; position: absolute; height: 3px; border-radius: 3px; left: 0; right: 0; bottom: -17px; background: linear-gradient(90deg,#647ff0,#8b68df); }
+.nav-more-menu a[aria-current="page"] { background: #f2f1ff; color: var(--blue); font-weight: 700; }
+.catalog-heading { margin: 42px 0 18px; }
+.catalog-heading h2 { font: 700 28px Manrope,sans-serif; letter-spacing: -.8px; margin: 9px 0; }
+.catalog-heading p { color: var(--muted); font-size: 12px; }
+.catalog-toolbar { display: flex; align-items: end; gap: 12px; padding: 14px; margin: 18px 0; background: #fafaff; border: 1px solid var(--line); border-radius: 12px; }
+.catalog-toolbar label { display: grid; gap: 6px; flex: 1; color: #62677e; font-size: 11px; font-weight: 600; }
+.catalog-toolbar input,.catalog-toolbar select { min-width: 0; padding: 11px; border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--ink); }
+.catalog-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.catalog-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 13px; padding: 18px; background: white; box-shadow: 0 8px 24px #37416c08; }
+.catalog-card h3 { font: 700 14px/1.45 Manrope,sans-serif; margin: 12px 0 4px; }
+.catalog-card p { font-size: 11px; line-height: 1.6; color: var(--muted); }
+.catalog-card .catalog-provider { margin: 0; color: #85899d; }
+.catalog-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
+.catalog-actions .button { font-size: 10px; padding: 10px 12px; }
+.results-layout:has(.saved-panel:not([hidden])) .saved-panel { display: block; }
+@media(max-width:900px) { .catalog-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width:700px) { .nav-links a[aria-current="page"]::after,.nav-more.route-active > summary::after { display:none; } .catalog-toolbar { align-items:stretch; flex-direction:column; } .catalog-grid { grid-template-columns: 1fr; } }
