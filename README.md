@@ -109,19 +109,28 @@ The added workspace in `features.js` uses the same `data/scholarships.json` reco
 - Filter regional discovery by a manually selected state. Central records are shown alongside state records; the browser never requests location permission.
 - Open scheme-specific general application steps, required documents and official source/portal links. Steps are explicitly labeled as guidance unless confirmed on the official portal.
 - Print the eligibility report through the browser print dialog and save it as PDF.
-- Submit prototype feedback and an anonymous awareness survey. Both stay in local browser storage; survey totals use only responses submitted on that device and show no fabricated baseline.
+- Submit a seven-question anonymous scholarship awareness survey, before-and-after task measurements, usability ratings, and consent-based anonymized field notes. The charts show only real responses saved in the current browser; no sample response or impact figure is inserted.
+- Use the rural student assistance toggle for larger text and controls, simple step-by-step directions and term definitions.
+- Review official source metadata, eligibility sources, last-verified dates, application portals and missing conditions for each record; report outdated information locally.
+- Read the explainable matching flow, illustrative non-real profiles, community-impact plan and six-outcome VTU mapping in the website's project report section.
 - Expand FAQs for common scholarship and application questions.
 
 ## Updated architecture and browser storage
 
 `features.js` renders the comparison, checklist, deadline, assistant, tracker, insight, report, guide, feedback, regional discovery, survey and FAQ components. It consumes the existing `window.ScholarMatch` matcher API and the centralized JSON records; it does not maintain a second scheme list. `features.css` extends the existing design system and includes mobile and print layouts. The language picker supports English, Kannada, Hindi and Telugu for interface text; translation coverage is partial and should be reviewed before formal use.
 
-LocalStorage keys include `scholarmatch.profile.v1`, `scholarmatch.saved.v1`, `scholarmatch.compare.v1`, `scholarmatch.checklists.v1`, `scholarmatch.applications.v1`, `scholarmatch.feedback.v1` and `scholarmatch.survey.v1`. These values remain in the user's browser and are not aggregated by a server. Clearing browser site data removes them. **Reset profile** clears project data for the current site while keeping the language preference.
+LocalStorage keys include `scholarmatch.profile.v1`, `scholarmatch.saved.v1`, `scholarmatch.compare.v1`, `scholarmatch.checklists.v1`, `scholarmatch.applications.v1`, `scholarmatch.feedback.v1`, `scholarmatch.survey.v1`, `scholarmatch.impact.v1`, `scholarmatch.usability.v1`, `scholarmatch.fieldwork.v1` and `scholarmatch.ruralMode.v1`. These values remain in the user's browser and are not aggregated by a server. Clearing browser site data removes them. **Reset profile** clears project data for the current site while keeping the language and rural-mode preferences.
 
 ## Testing and limitations
 
-Run `node --check app.js`, `node --check language.js` and `node --check features.js` after editing JavaScript. Validate `data/scholarships.json` as JSON and confirm each record has a unique ID, official source and portal URLs, document list and application guidance. Use the local server steps above to manually check form matching, comparison limits/removal, checklist persistence/reset, saved-only deadline view, tracker fields, assistant answers/fallback, language selection, filters, print preview, feedback, survey aggregation, FAQ toggles and mobile layouts. Browser automation was unavailable during this implementation, so a full interactive cross-browser pass remains outstanding.
+For this update, `node --check` passed on all three JavaScript files; static checks passed for JSON, ten unique scheme IDs, required record fields, unique fixed component IDs and required form/report sections. Matcher cases passed for a missing PM-USP requirement, an income threshold failure and a Karnataka category mismatch. Full interactive browser, print-preview, persistence and mobile testing remain a manual follow-up.
 
 ## Societal impact
 
 The project addresses the difficulty of finding and understanding education-support programs spread across government portals. It aims to help students and families, especially first-time applicants, identify useful starting points, understand known and unresolved criteria, prepare documents and find official application routes. The optional survey asks about awareness and barriers. Its figures are local prototype responses only and must not be presented as representative research or measured project impact.
+
+## Academic project report
+
+See [PROJECT_DOCUMENTATION.md](PROJECT_DOCUMENTATION.md) for the 18-section VTU project report outline, survey and fieldwork methodology, cost and feasibility discussion, testing/evidence status, limitations, sustainability and explicit CO1–CO6 mapping. It distinguishes implemented tools from field activities that have not yet been evidenced. The same outline is available under **Project report** on the website.
+
+The awareness, impact and usability charts begin empty and summarize only submissions in the active browser. There is no shared backend, and responses on another device are not visible here. Collect and document student data only with consent; do not describe the local prototype totals as population statistics.
