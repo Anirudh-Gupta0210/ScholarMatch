@@ -35,6 +35,7 @@
 .result-card:focus-within,.step:focus-within,.scheme-card:focus-within{outline:2px solid #7388e6;outline-offset:2px}
 .form-step input:focus-visible,.form-step select:focus-visible{outline-offset:1px}
 .modal-block a{color:#526ed1;text-decoration:underline;text-underline-offset:2px}
+.modal-backdrop[hidden]{display:none!important}
 .result-metrics,.results-top{scroll-margin-top:20px}
 @media(max-width:900px){.project-layout{grid-template-columns:1fr;gap:22px}}
 @media(max-width:700px){.language-picker select{max-width:90px;padding:8px 5px}.project-layout h2{font-size:27px}.project-cards{grid-template-columns:1fr}.project-cards article:first-child{grid-column:auto}.source-date{line-height:1.5}}
