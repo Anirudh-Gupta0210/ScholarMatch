@@ -26,6 +26,8 @@
     'Application status': {kn:'ಅರ್ಜಿಯ ಸ್ಥಿತಿ',hi:'आवेदन की स्थिति'}
   };
   const dictionary = labels;
+  dictionary.te = {'Home':'హోమ్','Explore scholarships':'విద్యార్థి వేతనాలను అన్వేషించండి','How it works':'ఇది ఎలా పనిచేస్తుంది','About us':'మా గురించి','Get started':'ప్రారంభించండి','Check my eligibility':'నా అర్హతను తనిఖీ చేయండి','Eligibility checker':'అర్హత తనిఖీ','Choose language':'భాషను ఎంచుకోండి','First, the basics':'ముందుగా ప్రాథమిక వివరాలు','Full name':'పూర్తి పేరు','State of residence':'నివాస రాష్ట్రం','Category':'వర్గం','Gender':'లింగం','Disability status':'వైకల్య స్థితి','Annual family income':'కుటుంబ వార్షిక ఆదాయం','Education level':'విద్యా స్థాయి','Continue':'కొనసాగించండి','Back':'వెనక్కి','See my matches':'నా సరిపోలికలను చూడండి','Your next steps, ':'మీ తదుపరి దశలు, ','made clearer.':'మరింత స్పష్టంగా.','Print results':'ఫలితాలను ముద్రించండి','Review my answers':'నా సమాధానాలను సమీక్షించండి','Reset profile':'ప్రొఫైల్‌ను రీసెట్ చేయండి','Eligible':'అర్హత ఉంది','Potentially eligible':'అర్హత ఉండవచ్చు','Not eligible':'అర్హత లేదు','Saved scholarships':'సేవ్ చేసిన విద్యార్థి వేతనాలు','Document checklist':'పత్రాల జాబితా','Application status':'దరఖాస్తు స్థితి','Official source':'అధికారిక మూలం','Application steps':'దరఖాస్తు దశలు','Application window':'దరఖాస్తు గడువు','Financial assistance':'ఆర్థిక సహాయం','About this scheme':'ఈ పథకం గురించి','Needs official verification':'అధికారిక ధృవీకరణ అవసరం','Search scholarships or providers…':'విద్యార్థి వేతనాలు లేదా ప్రదాతలను వెతకండి…'};
+  for (const phrase of Object.keys(dictionary.te)) if (!(phrase in labels.kn)) labels.kn[phrase] = null;
   const languagePicker = document.querySelector('#languageSelect');
   if (!languagePicker) return;
   const originals = new WeakMap();
@@ -57,9 +59,9 @@
     root.querySelectorAll?.('[aria-label],[placeholder],[title]').forEach(el=>{for(const attr of ['aria-label','placeholder','title'])if(el.hasAttribute(attr))translateAttribute(el,attr);});
   }
   function setLanguage(next) {
-    language=['en','kn','hi'].includes(next)?next:'en';
+    language=['en','kn','hi','te'].includes(next)?next:'en';
     document.documentElement.lang=language;
-    document.title=language==='kn'?'ScholarMatch — ವಿದ್ಯಾರ್ಥಿವೇತನ ಹುಡುಕಾಟ':language==='hi'?'ScholarMatch — छात्रवृत्ति खोज':'ScholarMatch — Find support for your next step';
+    document.title=language==='kn'?'ScholarMatch — ವಿದ್ಯಾರ್ಥಿವೇತನ ಹುಡುಕಾಟ':language==='hi'?'ScholarMatch — छात्रवृत्ति खोज':language==='te'?'ScholarMatch — విద్యార్థి వేతన శోధన':'ScholarMatch — Find support for your next step';
     languagePicker.value=language;
     try{localStorage.setItem('scholarmatch.language',language);}catch{}
     translateTree(document.body);
