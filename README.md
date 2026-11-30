@@ -16,12 +16,16 @@ Students often have to search multiple government portals to find financial assi
 
 ## Proposed solution and features
 
-- Responsive landing page, three-step eligibility form, results view and scheme detail dialog.
+- Responsive landing page, four-step eligibility form, results view and scheme detail dialog.
 - Matching explanations grouped into **What fits**, **Why this does not fit**, and **Needs official verification**.
 - Search, eligibility/category/education filters, sort options and print-to-PDF.
 - Fresh/renewal, regular/distance study and other-scholarship questions for relevant rules.
 - Karnataka SSP discovery entries for the Social Welfare (SC), Tribal Welfare (ST), and Backward Classes Welfare departments. These are department-specific starting points; current thresholds and award rules must still be checked in SSP.
-- Saved schemes, persistent document checklists, official portal shortcuts and application-status tracking.
+- Private student dashboard with matched schemes, saved items, application progress, deadlines, pending documents and profile completion.
+- Five-question quick checker, searchable plain-language dictionary, recent views and recently added records with database-history dates.
+- Local notification center for saved deadlines, checklist gaps, application changes and new library records. It does not receive live government updates.
+- Multiple browser-local student profiles with separate bookmarks and application planning state; status-only document readiness (no file uploads); share/copy links that open the relevant scheme.
+- Privacy, Disclaimer, About and Help pages, settings for accessibility/language/profile management, a custom 404 page and back-to-top control.
 - English, Kannada, Hindi and Telugu controls for common interface text. Government scheme rules and names remain in their source language where a translation could change policy meaning.
 - Keyboard skip link, visible focus, accessible progress state, modal focus management, mobile navigation and reduced-motion support.
 - Project and privacy explanation on the website itself.
@@ -30,24 +34,21 @@ Students often have to search multiple government portals to find financial assi
 
 - HTML5, CSS3 and plain JavaScript.
 - JSON in `data/scholarships.json` for scheme records, rule conditions, review dates and official sources.
-- Browser LocalStorage for the student profile, saved items, checklist progress, tracker state and language choice.
+- Browser LocalStorage for profiles, bookmarks, checklist/readiness states, application records, recent views, preferences and language choice.
 
 No user accounts, Firebase, paid APIs or backend service are used. JSON is loaded with `fetch`, so run the site through a local web server rather than opening the HTML file directly.
 
 ## System architecture
 
-```text
-index.html ── structure, navigation, form, results, details and project info
-   ├── styles.css ── visual layout and responsive design
-   ├── improvements.css ── accessibility and additional interface styles
-   ├── app.js ── validation, rules engine, search, details and local saved state
-   ├── language.js ── English/Kannada/Hindi interface strings
-   └── data/scholarships.json ── scholarship records and reviewed official sources
-```
+- `index.html`, the original stylesheets and `app.js` provide the landing page, four-step checker, results and scheme details.
+- `features.js` and `features.css` provide the existing comparison, checklist, tracker, reports and community tools.
+- `student-tools.js` and `student-tools.css` add the dashboard, profile manager and local planning tools.
+- `data/scholarships.json` remains the single source of scholarship records and rules.
+- `privacy.html`, `disclaimer.html`, `about.html`, `help.html` and `404.html` are static information pages.
 
 ### Scheme record structure
 
-Each record has an ID, provider, category, education levels, state scope, description, benefit notes, explicit `criteria`, documents, application steps, official source and portal URLs, a review date, verification note, and unresolved conditions. Application-window fields are optional. A missing date is shown as a prompt to check the official portal. A known date is automatically labeled as ended after that date, so an old date is not shown as upcoming.
+Each record has an ID, provider, category, education levels, state scope, description, benefit notes, explicit `criteria`, documents, application steps, official source and portal URLs, an `addedDate` from the first Git history entry for that record, a review date, verification note, and unresolved conditions. Application-window fields are optional. A missing date is shown as a prompt to check the official portal. A known date is automatically labeled as ended after that date, so an old date is not shown as upcoming.
 
 ## Eligibility matching algorithm
 
@@ -85,9 +86,17 @@ Open <http://localhost:8000>. A modern browser with JavaScript enabled is requir
 
 ## Privacy and limitations
 
-No Aadhaar, bank account, password, income-certificate number or account credentials are requested. The profile, bookmarks, checklist, application status and language preference are saved only in the browser's LocalStorage for this site. They are not uploaded to a server. Use **Reset profile** to clear locally stored project data from this browser; the language preference remains.
+No Aadhaar, bank account, password, income-certificate number or account credentials are requested. The profile, bookmarks, checklist, application status and language preference are saved only in the browser's LocalStorage for this site. They are not uploaded to a server. Use **Reset profile** to clear the active profile's saved matching and planning data. Use **Settings > Reset all ScholarMatch data** to clear all ScholarMatch LocalStorage entries on this browser.
 
 ScholarMatch is a VTU academic demonstration, not a government service. It may omit schemes, use information that becomes outdated, and cannot determine official eligibility. Income, community, disability, institution, document and course rules vary across schemes and academic years. Always follow the linked official source and portal before applying. If this public GitHub Pages project is updated, review the data and source dates again.
+
+## New private workspace features
+
+The Student dashboard keeps matched counts, saved schemes, application updates, saved deadlines, pending document status and required profile completion together. A quick checker asks five questions and calls the same rule-based evaluator as the full form. Its incomplete answers remain explicitly uncertain. The existing criteria report explains satisfied, failed and unverified rules and suggests alternatives only when no recorded mandatory rule fails.
+
+Notification cards are computed locally from this library and this browser's saved records. They do not poll government sites or claim real-time updates. Document readiness stores only Available, Missing, Expired or Not checked; the product has no document upload field. Recently viewed, notifications and application data are isolated per student profile. Sharing creates a link to a public scheme record and does not include profile data.
+
+The `addedDate` values were derived from the Git commit where each current scheme record first appeared (all current records first appeared on 2026-11-30). They are library-entry dates, not scholarship announcement or update dates.
 
 ## Future enhancements
 
@@ -119,11 +128,13 @@ The added workspace in `features.js` uses the same `data/scholarships.json` reco
 
 `features.js` renders the comparison, checklist, deadline, assistant, tracker, insight, report, guide, feedback, regional discovery, survey and FAQ components. It consumes the existing `window.ScholarMatch` matcher API and the centralized JSON records; it does not maintain a second scheme list. `features.css` extends the existing design system and includes mobile and print layouts. The language picker supports English, Kannada, Hindi and Telugu for interface text; translation coverage is partial and should be reviewed before formal use.
 
-LocalStorage keys include `scholarmatch.profile.v1`, `scholarmatch.saved.v1`, `scholarmatch.compare.v1`, `scholarmatch.checklists.v1`, `scholarmatch.applications.v1`, `scholarmatch.feedback.v1`, `scholarmatch.survey.v1`, `scholarmatch.impact.v1`, `scholarmatch.usability.v1`, `scholarmatch.fieldwork.v1` and `scholarmatch.ruralMode.v1`. These values remain in the user's browser and are not aggregated by a server. Clearing browser site data removes them. **Reset profile** clears project data for the current site while keeping the language and rural-mode preferences.
+LocalStorage includes the active `scholarmatch.profile.v1` and `scholarmatch.saved.v1` values, profile snapshots in `scholarmatch.profiles.v1`, checklist and application records, document readiness, recently viewed schemes, dismissed local notifications, accessibility preferences and the language setting. Profile-specific values remain in this browser and are not aggregated by a server. **Reset profile** clears the active profile's matching/planning state; Settings can clear all ScholarMatch LocalStorage values.
 
 ## Testing and limitations
 
-For this update, `node --check` passed on all three JavaScript files; static checks passed for JSON, ten unique scheme IDs, required record fields, unique fixed component IDs and required form/report sections. Matcher cases passed for a missing PM-USP requirement, an income threshold failure and a Karnataka category mismatch. Full interactive browser, print-preview, persistence and mobile testing remain a manual follow-up.
+`node --check` passed for all four scripts. A temporary jsdom integration run against a local server passed the form validation/review/edit flow, matching, search, bookmarks, comparison, details, copy/share link, recently viewed, document readiness, application notifications, quick checker, dictionary, settings, profile create/switch/delete, reset, print wiring and shared-link detail opening. The local HTTP server returned 200 for site assets, scholarship data and all legal/help/404 pages. JSON and internal-link checks passed for ten unique scheme records, and `git diff --check` passed.
+
+jsdom does not lay out pages like a real browser, so visual desktop/tablet/mobile rendering, native share sheet behavior, print preview and device-specific screen-reader behavior still need a manual browser pass. No student responses or field-study results are claimed.
 
 ## Societal impact
 

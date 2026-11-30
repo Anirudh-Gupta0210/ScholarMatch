@@ -55,7 +55,8 @@
       "applicationWindowEnd": "2026-11-30",
       "reviewDue": "2027-05-29",
       "applicationSourceUrl": "https://scholarships.gov.in/All-Scholarships",
-      "applicationSourceLabel": "National Scholarship Portal - Academic Year 2026-27 scheme listing"
+      "applicationSourceLabel": "National Scholarship Portal - Academic Year 2026-27 scheme listing",
+      "addedDate": "2026-11-30"
     },
     {
       "id": "aicte-pragati",
@@ -109,7 +110,8 @@
       "applicationWindowEnd": "2026-11-30",
       "reviewDue": "2027-05-29",
       "applicationSourceUrl": "https://scholarships.gov.in/All-Scholarships",
-      "applicationSourceLabel": "National Scholarship Portal - Academic Year 2026-27 scheme listing"
+      "applicationSourceLabel": "National Scholarship Portal - Academic Year 2026-27 scheme listing",
+      "addedDate": "2026-11-30"
     },
     {
       "id": "aicte-saksham",
@@ -161,7 +163,8 @@
       "applicationWindowEnd": "2026-11-30",
       "reviewDue": "2027-05-29",
       "applicationSourceUrl": "https://scholarships.gov.in/All-Scholarships",
-      "applicationSourceLabel": "National Scholarship Portal - Academic Year 2026-27 scheme listing"
+      "applicationSourceLabel": "National Scholarship Portal - Academic Year 2026-27 scheme listing",
+      "addedDate": "2026-11-30"
     },
     {
       "id": "pm-yasasvi-post-matric",
@@ -208,7 +211,8 @@
         "State rules determine selection; confirm the recognized course/institution and the exact OBC/EBC/DNT certificate category for this state.",
         "Course-group academic allowance and any conditions beyond the listed income ceiling require current guideline review."
       ],
-      "reviewDue": "2027-05-29"
+      "reviewDue": "2027-05-29",
+      "addedDate": "2026-11-30"
     },
     {
       "id": "post-matric-sc",
@@ -252,7 +256,8 @@
       "unknownCriteria": [
         "Confirm covered course/institution, domicile rules, annual application requirements and the current state process. The profile does not verify certificates or payment setup."
       ],
-      "reviewDue": "2027-05-29"
+      "reviewDue": "2027-05-29",
+      "addedDate": "2026-11-30"
     },
     {
       "id": "post-matric-st",
@@ -304,7 +309,8 @@
         "Confirm that the course and institution are covered by the state scheme and that no other scholarship is being claimed simultaneously. Aadhaar-linked bank and certificate documents are not checked by this tool.",
         "The state handles domicile, selection, verification and the current application window."
       ],
-      "reviewDue": "2027-05-29"
+      "reviewDue": "2027-05-29",
+      "addedDate": "2026-11-30"
     },
     {
       "id": "top-class-sc",
@@ -355,7 +361,8 @@
       "reviewDue": "2027-05-29",
       "applicationSourceUrl": "https://scholarships.gov.in/All-Scholarships",
       "applicationSourceLabel": "National Scholarship Portal - Academic Year 2026-27 scheme listing",
-      "applicationWindowEnd": "2026-11-30"
+      "applicationWindowEnd": "2026-11-30",
+      "addedDate": "2026-11-30"
     },
     {
       "id": "karnataka-ssp-sc",
@@ -405,7 +412,8 @@
         "This broad discovery record does not verify Karnataka SSP ? SC sub-category, income ceiling, course/institution coverage or current award amount. Open the relevant department entry in SSP.",
         "Current application dates and required documents must be checked on the live portal."
       ],
-      "reviewDue": "2027-05-29"
+      "reviewDue": "2027-05-29",
+      "addedDate": "2026-11-30"
     },
     {
       "id": "karnataka-ssp-st",
@@ -455,7 +463,8 @@
         "This broad discovery record does not verify Karnataka SSP ? ST sub-category, income ceiling, course/institution coverage or current award amount. Open the relevant department entry in SSP.",
         "Current application dates and required documents must be checked on the live portal."
       ],
-      "reviewDue": "2027-05-29"
+      "reviewDue": "2027-05-29",
+      "addedDate": "2026-11-30"
     },
     {
       "id": "karnataka-ssp-obc",
@@ -505,7 +514,8 @@
         "This broad discovery record does not verify Karnataka SSP ? Backward Classes sub-category, income ceiling, course/institution coverage or current award amount. Open the relevant department entry in SSP.",
         "Current application dates and required documents must be checked on the live portal."
       ],
-      "reviewDue": "2027-05-29"
+      "reviewDue": "2027-05-29",
+      "addedDate": "2026-11-30"
     }
   ],
   "reviewCycle": "Academic year 2026-27; re-check official pages before the next application cycle.",

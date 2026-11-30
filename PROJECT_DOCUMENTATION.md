@@ -51,15 +51,18 @@ The field interaction log is empty by default. It can record an anonymized stude
 ## 8. System architecture
 
 ```text
-index.html
-  ├── styles.css / improvements.css / features.css  visual design and accessibility
-  ├── app.js                                        form, rule engine, results and saved schemes
-  ├── language.js                                   language selection and interface translations
-  ├── features.js                                   comparison, surveys, reports and planning tools
-  └── data/scholarships.json                        single source of scheme records
+index.html                         page structure, navigation and checker
+styles.css / improvements.css      visual system and responsive refinements
+features.css / student-tools.css   existing tools and student dashboard styling
+app.js                             validation, matcher, results and scheme details
+features.js                        compare, checklist, tracker, reports and surveys
+student-tools.js                   dashboard, local profiles and student features
+language.js                        language preference and interface translation
+data/scholarships.json             single source of scheme records and rules
+privacy.html / disclaimer.html / about.html / help.html / 404.html
 ```
 
-There is no application server. `fetch` loads the JSON file, so local use requires a static web server. On-device profile, checklist, tracker, comparison, survey and feedback data uses versioned LocalStorage keys.
+There is no application server. `fetch` loads the JSON file, so local use requires a static web server. On-device student profiles, bookmarks, documents, tracker and preferences use browser LocalStorage.
 
 ## 9. Technology stack
 
@@ -78,17 +81,19 @@ The score counts satisfied, failed and unverified checks. It is not a statistica
 
 ## 11. Database structure
 
-Each record includes a unique ID, name, provider, category, education levels, state scope, benefit description, scheme description, structured `criteria`, document list, general process guidance, optional deadline fields, official source URL and label, application portal URL, verification note, last-verified/review dates, and `unknownCriteria`. Missing deadlines are not inferred. Broad Karnataka SSP records deliberately mark department-level conditions as unresolved.
+Each record includes a unique ID, name, provider, category, education levels, state scope, benefit description, scheme description, structured `criteria`, document list, general process guidance, optional deadline fields, official source URL and label, application portal URL, `addedDate` (first appearance in Git history), verification note, last-verified/review dates, and `unknownCriteria`. Current `addedDate` values represent repository entry on 2026-11-30; they are not scheme announcement dates. Missing deadlines are not inferred. Broad Karnataka SSP records deliberately mark department-level conditions as unresolved.
 
 ## 12. Implementation details
 
-The existing checker exports a small in-page API used by the feature module so both use the same records and evaluator. Checklist progress, saved items and tracker fields are local to a browser. The print report contains the profile summary, matched statuses, criteria breakdowns, documents, official links, source dates and a non-approval disclaimer. Feedback and field notes are not transmitted to the project team.
+The existing checker exports a small in-page API used by the feature module so both use the same records and evaluator. Checklist progress, saved items and tracker fields are local to a browser. Multiple student profiles snapshot the active profile's bookmarks and planning keys separately. Student tools add quick screening through the existing matcher, status-only document readiness, searchable terminology, generated local notifications, share links, accessibility preferences and profile management. No sensitive files are uploaded. The print report contains the profile summary, matched statuses, criteria breakdowns, documents, official links, source dates and a non-approval disclaimer. Feedback and field notes are not transmitted to the project team.
 
 ## 13. Testing and results
 
-For this project update, `node --check` passed for `app.js`, `language.js` and `features.js`. Static checks confirmed valid JSON, ten scheme records with unique IDs and source/portal/document/process fields, unique fixed HTML/component IDs, and the expected survey, impact, verification and report controls. Matcher checks passed for an unresolved PM-USP percentile (Potentially eligible), PM-USP income above the recorded ceiling (Not eligible), and a known category mismatch for the Karnataka SC record (Not eligible). `git diff --check` passed.
+For the final feature update, `node --check` passed for `app.js`, `features.js`, `language.js` and `student-tools.js`. A temporary jsdom integration harness loaded the site through a local HTTP server and passed the full profile form (required-field error, four-step progress, review and edit retention), matching results, search empty state, bookmarks, comparison, details, share/copy URL, recently viewed, document readiness, application-update notifications, quick screening, dictionary search, accessibility and language settings, profile creation/switch/deletion, reset and print-action wiring. A second instance confirmed a shared scheme URL opens the requested detail dialog. No JavaScript errors were recorded during those flows.
 
-An interactive browser and cross-device pass was not completed. Manual follow-up should cover responsive layout, submissions and storage persistence, chart refresh, language/rural mode, keyboard use and print preview. No student test responses or field-study results are claimed; the prototype survey and impact forms start empty unless a user submits data in that browser. Code-level checks do not substitute for a usability study.
+Static checks validated the JSON structure, ten unique scheme IDs, official-source and portal URL formats, unique fixed HTML IDs, local page/assets and matching metadata. The local HTTP server returned 200 for the page, scripts, stylesheets, scholarship JSON, legal pages and 404 document. `git diff --check` passed.
+
+jsdom does not calculate layout or reproduce a real browser, so visual desktop/tablet/mobile rendering, actual native sharing, print preview and device-specific keyboard/screen-reader behavior still need a manual browser pass. No student responses or field-study results are claimed.
 
 ## 14. Community impact
 
