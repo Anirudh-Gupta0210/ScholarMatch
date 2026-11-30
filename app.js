@@ -6,7 +6,7 @@
   const form = $('#profileForm');
   const stateSelect = $('[name="state"]');
   states.forEach(state => stateSelect.add(new Option(state, state)));
-  let schemes = [], profile = null, saved = readJSON(STORAGE.saved, {}), step = 0, statusResults = [], currentFilter = 'all';
+  let schemes = [], profile = null, saved = readJSON(STORAGE.saved, {}), step = 0, statusResults = [], currentFilter = 'all', modalReturnFocus = null;
   const steps = $$('.form-step');
 
   function readJSON(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } }
@@ -16,7 +16,7 @@
   function statusLabel(status) { return ({eligible:'Eligible',potential:'Potentially eligible',not:'Not eligible'})[status]; }
   function readProfile() {
     const fd = new FormData(form);
-    return {name:fd.get('name')?.trim() || '',state:fd.get('state'),category:fd.get('category'),gender:fd.get('gender'),disability:fd.get('disability'),level:fd.get('level'),year:fd.get('year'),course:fd.get('course')?.trim() || '',collegeType:fd.get('collegeType'),percentage:fd.get('percentage') === '' ? null : Number(fd.get('percentage')),income:Number(fd.get('income')),incomeCertificate:fd.has('incomeCertificate'),regularCourse:fd.has('regularCourse')};
+    return {name:fd.get('name')?.trim() || '',state:fd.get('state'),category:fd.get('category'),gender:fd.get('gender'),disability:fd.get('disability'),level:fd.get('level'),year:fd.get('year'),applicantType:fd.get('applicantType'),course:fd.get('course')?.trim() || '',collegeType:fd.get('collegeType'),percentage:fd.get('percentage') === '' ? null : Number(fd.get('percentage')),income:Number(fd.get('income')),incomeCertificate:fd.has('incomeCertificate'),regularCourseStatus:fd.get('regularCourseStatus'),otherScholarship:fd.get('otherScholarship')};
   }
   function evaluate(scheme, p) {
     const c = scheme.criteria, passed = [], uncertain = [...(scheme.unknownCriteria || [])], failed = [];
@@ -27,27 +27,49 @@
     if (c.levels) check(c.levels.includes(p.level), `${p.level} is within the education levels listed in this record.`, `${p.level} is not among the levels listed in this record.`);
     if (c.gender) { if (p.gender === 'Prefer not to say' || p.gender === 'Other') uncertain.push('Gender-related eligibility needs checking in the official scheme rules.'); else check(c.gender.includes(p.gender), `Your selected gender fits the listed criterion.`, 'The scheme lists a gender-specific criterion that does not match your answer.'); }
     if (c.disability) { if (p.disability === 'no') failed.push('This scheme is intended for students with disabilities.'); else if (p.disability === 'yes') passed.push('You indicated that you have a disability; the required certification and threshold need official verification.'); else uncertain.push('Disability eligibility is not confirmed in your profile.'); }
-    if (c.regularCourse) { if (p.regularCourse) passed.push('You indicated that you are enrolled in a regular course.'); else uncertain.push('Regular-course attendance has not been confirmed.'); }
+    if (c.regularCourse) { if (p.regularCourseStatus === 'yes') passed.push('You indicated that you are enrolled in a regular course.'); else if (p.regularCourseStatus === 'no') failed.push('This scheme requires regular study; distance or correspondence study does not meet the listed condition.'); else uncertain.push('Regular-course attendance is not confirmed.'); }
     if (c.postMatric && ['Class 9–10','Class 11–12'].includes(p.level)) failed.push('This is a post-matric scholarship and your selected level is school education.');
     if (c.exclusions?.includes('diploma') && p.level === 'Diploma') failed.push('The scheme FAQ states diploma students are not eligible.');
-    if (c.firstYear && Number(p.year) !== 1) { if (Number(p.year) > 1) failed.push('The scheme lists first-year entry as a requirement.'); else uncertain.push('Confirm that this is your first year of the course.'); }
+    if (c.firstYear) { if (Number(p.year) === 1 && p.applicantType === 'fresh') passed.push('You indicated a first-year fresh application.'); else if (Number(p.year) > 1 && p.applicantType === 'fresh') failed.push('A fresh application under this scheme requires first-year entry.'); else uncertain.push('Confirm first-year selection or renewal rules with the current scheme guidelines.'); }
     if (c.needsClass12Percentile) uncertain.push(p.percentage == null ? 'Class XII board percentile is not collected here; the scheme uses a board and stream percentile criterion.' : 'Your percentage alone cannot establish the Class XII board and stream percentile used by the scheme.');
     if (c.aicteApproved) uncertain.push('AICTE approval of your institution is not verified by this checker.');
     if (c.centralizedAdmission) uncertain.push('Centralized admission route is not confirmed in this profile.');
     if (c.twoGirlsPerFamily) uncertain.push('The scheme limits eligibility by the number of girl children in the family; this profile does not collect that detail.');
     if (c.disabilityThreshold) uncertain.push(`The official disability certificate threshold (${c.disabilityThreshold}% or more) needs confirmation.`);
     if (c.institutionListCheck) uncertain.push('Your institution must be checked against the current official list.');
-    if (c.notReceivingOtherScholarship) uncertain.push('Confirm whether you receive another scholarship or fee reimbursement.');
-    const status = failed.length ? 'not' : uncertain.length ? 'potential' : 'eligible';
-    return {scheme,status,passed,uncertain,failed};
+    if (c.notReceivingOtherScholarship) { if (p.otherScholarship === 'yes') failed.push('This scheme does not allow another scholarship or fee reimbursement at the same time.'); else if (p.otherScholarship === 'no') passed.push('You indicated that you are not receiving another scholarship or fee reimbursement.'); else uncertain.push('Check whether another scholarship or fee reimbursement is allowed.'); }
+    if (c.incomeCertificateRequired) { if (p.incomeCertificate) passed.push('You indicated that you have or can obtain an income certificate.'); else uncertain.push('An income certificate may be required; confirm whether you can provide one.'); }
+    const unresolved = [...new Set(uncertain)];
+    const status = failed.length ? 'not' : unresolved.length ? 'potential' : 'eligible';
+    return {scheme,status,passed,uncertain:unresolved,failed};
+  }
+  function formatDate(date) {
+    if (!date) return 'Not checked';
+    return new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',year:'numeric'}).format(new Date(`${date}T00:00:00`));
+  }
+  function sourceReviewMessage(scheme) {
+    const checked=scheme.lastVerified, due=scheme.reviewDue;
+    if(!checked||!due)return `Source date unavailable; verify directly with the provider.`;
+    const today=new Date();today.setHours(0,0,0,0);
+    const dueDate=new Date(`${due}T00:00:00`);
+    return dueDate<today?`Source review overdue · last checked ${formatDate(checked)}`:`Source checked ${formatDate(checked)} · review due ${formatDate(due)}`;
+  }
+  function windowLabel(scheme) {
+    const end=scheme.applicationWindowEnd||scheme.deadline;
+    if(!end)return scheme.deadlineNote||'Deadline: check the official portal';
+    const close=new Date(`${end}T00:00:00`),today=new Date();today.setHours(0,0,0,0);
+    const days=Math.round((close-today)/86400000),date=formatDate(end),year=scheme.academicYear?` (${scheme.academicYear})`:'';
+    if(days<0)return `Application window ended ${date}${year}`;
+    if(days===0)return `Student applications close today (${date})`;
+    return `Apply by ${date}${year}`;
   }
   function renderFeatured() {
-    $('#featuredGrid').innerHTML = schemes.slice(0,3).map(s => `<article class="scheme-card"><div class="scheme-top"><span class="scheme-logo ${s.id.includes('sc')?'pink':s.id.includes('karnataka')?'green':''}">${escapeHtml(s.name.split(' ').map(x=>x[0]).join('').slice(0,2))}</span><span class="tag">${escapeHtml(s.category)}</span></div><h3>${escapeHtml(s.name)}</h3><div class="scheme-provider">${escapeHtml(s.provider)}</div><p>${escapeHtml(s.description)}</p><a class="text-link" href="#checker">Check if it may fit <span>→</span></a></article>`).join('');
+    $('#featuredGrid').innerHTML = schemes.slice(0,3).map(s => `<article class="scheme-card"><div class="scheme-top"><span class="scheme-logo ${s.id.includes('sc')?'pink':s.id.includes('karnataka')?'green':''}">${escapeHtml(s.name.split(' ').map(x=>x[0]).join('').slice(0,2))}</span><span class="tag">${escapeHtml(s.category)}</span></div><h3>${escapeHtml(s.name)}</h3><div class="scheme-provider">${escapeHtml(s.provider)}</div><p>${escapeHtml(s.description)}</p><small class="source-date">${escapeHtml(sourceReviewMessage(s))}</small><a class="text-link" href="#checker">Check if it may fit <span>→</span></a></article>`).join('');
   }
   function setStep(next) {
     step = next; steps.forEach((el,i)=>el.classList.toggle('active',i===step));
     $('#stepLabel').textContent = `Step ${step+1} of 3`; $('#progressPercent').textContent = `${Math.round((step+1)/3*100)}%`; $('#progressBar').style.width = `${(step+1)/3*100}%`;
-    $('#backBtn').hidden = step===0; $('#nextBtn').hidden = step===2; $('#submitBtn').hidden = step!==2; $('#formError').textContent = '';
+    $('#backBtn').hidden = step===0; $('#nextBtn').hidden = step===2; $('#submitBtn').hidden = step!==2; $('.progress-track').setAttribute('aria-valuenow',String(Math.round((step+1)/3*100))); $('#formError').textContent = '';
   }
   function validateStep() {
     const fields = $$(`.form-step[data-step="${step}"] select[required], .form-step[data-step="${step}"] input[required]`);
@@ -67,24 +89,37 @@
   function renderSchemeList() {
     const query=$('#searchInput').value.trim().toLowerCase(), cat=$('#categoryFilter').value, level=$('#levelFilter').value, st=$('#statusFilter').value, sort=$('#sortSelect').value;
     let list=statusResults.filter(r=>(st==='all'||r.status===st)&&(cat==='all'||r.scheme.category===cat)&&(level==='all'||r.scheme.levels.includes(level))&&(!currentFilter||currentFilter==='all'||(currentFilter==='saved'?!!saved[r.scheme.id]:true))&&(!query||`${r.scheme.name} ${r.scheme.provider} ${r.scheme.category}`.toLowerCase().includes(query)));
-    if(sort==='name')list.sort((a,b)=>a.scheme.name.localeCompare(b.scheme.name)); if(sort==='status')list.sort((a,b)=>['eligible','potential','not'].indexOf(a.status)-['eligible','potential','not'].indexOf(b.status));
-    $('#schemeList').innerHTML=list.length?list.map(r=>{const s=r.scheme;const reasons=r.failed.length?r.failed:r.passed;return `<article class="result-card"><div><h3>${escapeHtml(s.name)}</h3><div class="result-meta">${escapeHtml(s.provider)} · ${escapeHtml(s.category)}</div><p class="result-desc">${escapeHtml(s.description)}</p><ul class="result-reasons">${reasons.slice(0,2).map(x=>`<li>${escapeHtml(x)}</li>`).join('')}${r.uncertain.length?`<li>${escapeHtml(r.uncertain[0])}</li>`:''}</ul><div class="result-badges"><span class="status-pill status-${r.status}">${statusLabel(r.status)}</span><span class="verify-pill">${escapeHtml(s.verification)}</span>${s.deadline?`<span class="tag">Deadline ${escapeHtml(s.deadline)}</span>`:'<span class="tag">Deadline: check official portal</span>'}</div></div><div class="result-actions-col"><button class="save-btn ${saved[s.id]?'saved':''}" aria-label="${saved[s.id]?'Remove saved scholarship':'Save scholarship'}" data-save="${s.id}">${saved[s.id]?'♥':'♡'}</button><button class="details-btn" data-detail="${s.id}">View details →</button></div></article>`;}).join(''):`<div class="empty-state"><b>No scholarships found</b>Try a different search or clear some filters to see more options.</div>`;
-    $$('[data-save]').forEach(btn=>btn.addEventListener('click',()=>toggleSave(btn.dataset.save))); $$('[data-detail]').forEach(btn=>btn.addEventListener('click',()=>showDetails(btn.dataset.detail)));
+    if(sort==='name')list.sort((a,b)=>a.scheme.name.localeCompare(b.scheme.name));
+    if(sort==='status')list.sort((a,b)=>['eligible','potential','not'].indexOf(a.status)-['eligible','potential','not'].indexOf(b.status));
+    $('#schemeList').innerHTML=list.length?list.map(r=>{const s=r.scheme;return `<article class="result-card"><div><h3>${escapeHtml(s.name)}</h3><div class="result-meta">${escapeHtml(s.provider)} · ${escapeHtml(s.category)}</div><p class="result-desc">${escapeHtml(s.description)}</p><div class="criteria-groups">${r.passed.length?`<div class="criterion-group passed"><b>What fits your answers</b><ul>${r.passed.slice(0,2).map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></div>`:''}${r.failed.length?`<div class="criterion-group failed"><b>Why this does not fit</b><ul>${r.failed.slice(0,2).map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></div>`:''}${r.uncertain.length?`<div class="criterion-group uncertain"><b>Needs official verification</b><ul>${r.uncertain.slice(0,2).map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></div>`:''}</div><div class="result-badges"><span class="status-pill status-${r.status}">${statusLabel(r.status)}</span><span class="verify-pill">${escapeHtml(s.verification)}</span><span class="tag">${escapeHtml(windowLabel(s))}</span><span class="source-date">${escapeHtml(sourceReviewMessage(s))}</span></div></div><div class="result-actions-col"><button class="save-btn ${saved[s.id]?'saved':''}" aria-label="${saved[s.id]?'Remove saved scholarship':'Save scholarship'}" aria-pressed="${Boolean(saved[s.id])}" data-save="${escapeHtml(s.id)}">${saved[s.id]?'♥':'♡'}</button><button class="details-btn" data-detail="${escapeHtml(s.id)}">View details →</button></div></article>`;}).join(''):`<div class="empty-state"><b>No scholarships found</b>Try a different search or clear some filters to see more options.</div>`;
+    $$('[data-save]',$('#schemeList')).forEach(btn=>btn.addEventListener('click',()=>toggleSave(btn.dataset.save)));
+    $$('[data-detail]',$('#schemeList')).forEach(btn=>btn.addEventListener('click',()=>showDetails(btn.dataset.detail)));
   }
+
   function renderSaved() {
     const ids=Object.keys(saved), lookup=Object.fromEntries(schemes.map(s=>[s.id,s]));
     $('#savedCount').textContent=ids.length; $('#savedHeadingCount').textContent=ids.length; $('#savedBanner').hidden=ids.length===0;
-    $('#savedList').innerHTML=ids.length?ids.filter(id=>lookup[id]).map(id=>`<div class="saved-item"><h4>${escapeHtml(lookup[id].name)}</h4><div class="saved-controls"><select data-tracker="${id}" aria-label="Application status for ${escapeHtml(lookup[id].name)}"><option ${saved[id].tracking==='Not Started'?'selected':''}>Not Started</option><option ${saved[id].tracking==='Application In Progress'?'selected':''}>Application In Progress</option><option ${saved[id].tracking==='Applied'?'selected':''}>Applied</option></select><button class="remove-save" data-remove="${id}" aria-label="Remove saved scholarship">×</button></div></div>`).join(''):'<div class="saved-empty">Your saved scholarships will appear here. Tap the ♡ on a result to keep it close.</div>';
-    $$('[data-tracker]').forEach(el=>el.addEventListener('change',()=>{saved[el.dataset.tracker].tracking=el.value;persist();toast('Application status updated.');}));
-    $$('[data-remove]').forEach(el=>el.addEventListener('click',()=>toggleSave(el.dataset.remove)));
+    $('#savedList').innerHTML=ids.length?ids.filter(id=>lookup[id]).map(id=>{
+      const scheme=lookup[id],entry=saved[id];entry.checkedDocs ||= [];
+      const checked=entry.checkedDocs.length;
+      return `<article class="saved-item"><h4>${escapeHtml(scheme.name)}</h4><div class="saved-item-actions"><button class="details-btn" data-detail="${escapeHtml(id)}">View details</button><a class="saved-apply" href="${escapeHtml(scheme.portalUrl)}" target="_blank" rel="noreferrer">Official portal ↗</a></div><div class="saved-checklist"><details><summary>Document checklist <span>${checked}/${scheme.documents.length}</span></summary>${scheme.documents.map((doc,index)=>`<label class="doc-check"><input type="checkbox" data-doc="${index}" data-scheme="${escapeHtml(id)}" ${entry.checkedDocs.includes(index)?'checked':''}><span>${escapeHtml(doc)}</span></label>`).join('')}</details></div><div class="saved-controls"><label class="visually-hidden" for="tracker-${escapeHtml(id)}">Application status for ${escapeHtml(scheme.name)}</label><select id="tracker-${escapeHtml(id)}" data-tracker="${escapeHtml(id)}" aria-label="Application status for ${escapeHtml(scheme.name)}"><option ${entry.tracking==='Not Started'?'selected':''}>Not Started</option><option ${entry.tracking==='Application In Progress'?'selected':''}>Application In Progress</option><option ${entry.tracking==='Applied'?'selected':''}>Applied</option></select><button class="remove-save" data-remove="${escapeHtml(id)}" aria-label="Remove saved scholarship">×</button></div></article>`;
+    }).join(''):'<div class="saved-empty">Your saved scholarships will appear here. Select the heart on a result to save one.</div>';
+    $$('[data-tracker]',$('#savedList')).forEach(el=>el.addEventListener('change',()=>{saved[el.dataset.tracker].tracking=el.value;persist();toast('Application status updated.');}));
+    $$('[data-remove]',$('#savedList')).forEach(el=>el.addEventListener('click',()=>toggleSave(el.dataset.remove)));
+    $$('[data-detail]',$('#savedList')).forEach(el=>el.addEventListener('click',()=>showDetails(el.dataset.detail)));
+    $$('[data-doc]',$('#savedList')).forEach(el=>el.addEventListener('change',()=>{const entry=saved[el.dataset.scheme];entry.checkedDocs ||= [];const index=Number(el.dataset.doc);entry.checkedDocs=el.checked?[...new Set([...entry.checkedDocs,index])]:entry.checkedDocs.filter(i=>i!==index);persist();const scheme=schemes.find(s=>s.id===el.dataset.scheme);el.closest('details').querySelector('summary span').textContent=`${entry.checkedDocs.length}/${scheme.documents.length}`;}));
   }
-  function toggleSave(id) { if(saved[id]) delete saved[id]; else saved[id]={tracking:'Not Started'}; persist(); renderSchemeList(); renderSaved(); toast(saved[id]?'Scholarship saved.':'Removed from saved scholarships.'); }
+
+  function toggleSave(id) { if(saved[id]) delete saved[id]; else saved[id]={tracking:'Not Started',checkedDocs:[]}; persist(); renderSchemeList(); renderSaved(); toast(saved[id]?'Scholarship saved.':'Removed from saved scholarships.'); }
   function showDetails(id) {
-    const r=statusResults.find(x=>x.scheme.id===id); if(!r)return; const s=r.scheme;
-    $('#modalContent').innerHTML=`<div class="modal-title-row"><h2 id="modalTitle">${escapeHtml(s.name)}</h2><p>${escapeHtml(s.provider)} · ${escapeHtml(s.category)}</p></div><div class="modal-status"><span class="status-pill status-${r.status}">${statusLabel(r.status)}</span> <span class="verify-pill">${escapeHtml(s.verification)}</span></div><div class="modal-block"><h3>About this scheme</h3><p>${escapeHtml(s.description)}</p></div><div class="modal-block"><h3>Financial assistance</h3><p>${escapeHtml(s.benefit)}</p></div><div class="modal-block"><h3>How your profile compares</h3><ul>${[...r.passed,...r.failed,...r.uncertain].map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></div><div class="modal-block"><h3>Requirements to confirm</h3><ul>${(s.unknownCriteria||[]).map(x=>`<li>${escapeHtml(x)}</li>`).join('')||'<li>No additional conditions are listed in this demonstration record. Confirm current guidelines.</li>'}</ul></div><div class="modal-block"><h3>Documents to prepare</h3><ul>${s.documents.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></div><div class="modal-block"><h3>Application steps</h3><ol>${s.process.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ol></div><div class="modal-block"><h3>Deadline</h3><p>${escapeHtml(s.deadline||s.deadlineNote||'Not verified. Check the official portal.')}</p></div><div class="modal-block"><h3>Source</h3><p>${escapeHtml(s.sourceLabel)} · Reviewed ${escapeHtml(s.lastVerified||'date not recorded')}</p></div><a class="button primary modal-apply" href="${escapeHtml(s.portalUrl)}" target="_blank" rel="noreferrer">Visit official portal ↗</a>`;
-    $('#detailModal').hidden=false; document.body.style.overflow='hidden'; $('#modalClose').focus();
+    const r=statusResults.find(x=>x.scheme.id===id);if(!r)return;
+    const s=r.scheme;modalReturnFocus=document.activeElement;
+    const list=(items)=>items.length?`<ul>${items.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>`:'<p>Nothing to report for this group.</p>';
+    $('#modalContent').innerHTML=`<div class="modal-title-row"><h2 id="modalTitle">${escapeHtml(s.name)}</h2><p>${escapeHtml(s.provider)} · ${escapeHtml(s.category)}</p></div><div class="modal-status"><span class="status-pill status-${r.status}">${statusLabel(r.status)}</span> <span class="verify-pill">${escapeHtml(s.verification)}</span></div><div class="modal-block"><h3>About this scheme</h3><p>${escapeHtml(s.description)}</p></div><div class="modal-block"><h3>Financial assistance</h3><p>${escapeHtml(s.benefit)}</p></div><div class="modal-block"><h3>Criteria that fit your answers</h3>${list(r.passed)}</div>${r.failed.length?`<div class="modal-block"><h3>Criteria not met</h3>${list(r.failed)}</div>`:''}<div class="modal-block"><h3>Needs further verification</h3>${list(r.uncertain)}</div><div class="modal-block"><h3>Documents to prepare</h3><ul>${s.documents.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></div><div class="modal-block"><h3>Application steps</h3><ol>${s.process.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ol></div><div class="modal-block"><h3>Application window</h3><p>${escapeHtml(windowLabel(s))}</p>${s.applicationSourceUrl?`<p>Window source: <a href="${escapeHtml(s.applicationSourceUrl)}" target="_blank" rel="noreferrer">${escapeHtml(s.applicationSourceLabel||"official application listing")} (official)</a></p>`:""}</div><div class="modal-block"><h3>Official source</h3><p><a href="${escapeHtml(s.sourceUrl)}" target="_blank" rel="noreferrer">${escapeHtml(s.sourceLabel)} ↗</a></p><p>${escapeHtml(sourceReviewMessage(s))}. Rules may change; confirm them on the official portal.</p></div><a class="button primary modal-apply" href="${escapeHtml(s.portalUrl)}" target="_blank" rel="noreferrer">Visit official portal ↗</a>`;
+    $('#detailModal').hidden=false;document.body.style.overflow='hidden';$('#modalClose').focus();
   }
-  function closeModal(){ $('#detailModal').hidden=true; document.body.style.overflow=''; }
+
+  function closeModal(){ $('#detailModal').hidden=true; document.body.style.overflow=''; if(modalReturnFocus?.isConnected)modalReturnFocus.focus(); }
 
   $('#nextBtn').addEventListener('click',()=>{if(validateStep())setStep(step+1)}); $('#backBtn').addEventListener('click',()=>setStep(Math.max(0,step-1)));
   form.addEventListener('submit',e=>{e.preventDefault();if(!validateStep())return;profile=readProfile();try{localStorage.setItem(STORAGE.profile,JSON.stringify(profile));}catch{toast('Could not save your profile in this browser.');}renderResults();$('#results').scrollIntoView({behavior:'smooth'});});
@@ -92,8 +127,9 @@
   $('#clearFilters').addEventListener('click',()=>{$('#searchInput').value='';$('#statusFilter').value='all';$('#categoryFilter').value='all';$('#levelFilter').value='all';$('#sortSelect').value='relevance';currentFilter='all';$('#showSavedBtn').textContent='View saved →';renderSchemeList();});
   $('#showSavedBtn').addEventListener('click',()=>{currentFilter=currentFilter==='saved'?'all':'saved';$('#showSavedBtn').textContent=currentFilter==='saved'?'Show all results →':'View saved →';renderSchemeList();$('#results').scrollIntoView({behavior:'smooth'});});
   $('#printBtn').addEventListener('click',()=>window.print());
+  $('#reviewAnswersBtn').addEventListener('click',()=>{setStep(0);$('#checker').scrollIntoView({behavior:'smooth'});setTimeout(()=>form.querySelector('[name="name"]')?.focus(),350);});
   $('#resetBtn').addEventListener('click',()=>{localStorage.removeItem(STORAGE.profile);localStorage.removeItem(STORAGE.saved);saved={};profile=null;form.reset();setStep(0);$('#results').hidden=true;currentFilter='all';$('#showSavedBtn').textContent='View saved →';$('#checker').scrollIntoView({behavior:'smooth'});toast('Your profile and saved items were cleared.');});
-  $('#modalClose').addEventListener('click',closeModal); $('#detailModal').addEventListener('click',e=>{if(e.target===$('#detailModal'))closeModal();}); document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
-  const menu=$('.menu-toggle');menu.addEventListener('click',()=>{const nav=$('.nav-links'),open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));}); $$('.nav-links a').forEach(a=>a.addEventListener('click',()=>{$('.nav-links').classList.remove('open');menu.setAttribute('aria-expanded','false');}));
+  $('#modalClose').addEventListener('click',closeModal); $('#detailModal').addEventListener('click',e=>{if(e.target===$('#detailModal'))closeModal();}); document.addEventListener('keydown',e=>{if($('#detailModal').hidden)return;if(e.key==='Escape'){closeModal();return;}if(e.key==='Tab'){const focusable=[...$('#detailModal').querySelectorAll('a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])')];if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
+  const menu=$('.menu-toggle');menu.addEventListener('click',()=>{const nav=$('.nav-links'),open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation':'Open navigation');}); $$('.nav-links a').forEach(a=>a.addEventListener('click',()=>{$('.nav-links').classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Open navigation');}));
   fetch('data/scholarships.json').then(r=>{if(!r.ok)throw new Error('Could not load scheme library.');return r.json();}).then(data=>{schemes=data.schemes||[];renderFeatured();const previous=readJSON(STORAGE.profile,null);if(previous){profile=previous;for(const [key,value] of Object.entries(previous)){const field=form.elements.namedItem(key);if(field&&field.type==='checkbox')field.checked=Boolean(value);else if(field&&value!=null)field.value=value;}renderResults();}}).catch(err=>{$('#featuredGrid').innerHTML='<div class="empty-state"><b>Scheme library could not be loaded</b>Please serve the project through a local web server and refresh.</div>';$('#formError').textContent=err.message;});
 })();

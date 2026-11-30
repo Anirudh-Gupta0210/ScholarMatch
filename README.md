@@ -4,101 +4,94 @@
 
 ## Problem statement
 
-Students often have to search several government and institutional websites to learn what scholarships may fit their circumstances. Scheme rules can be difficult to compare, and eligibility, documents and application windows change over time. ScholarMatch is a local-first discovery tool that gives students one place to enter a basic study profile, compare it with a small reference library and follow official links for confirmation.
+Students often have to search multiple government portals to find financial assistance for education. Eligibility requirements and application windows differ by scheme and can change each academic year. ScholarMatch brings a small, documented group of scholarship and welfare-scheme records into one student-friendly discovery tool.
 
 ## Project objectives
 
-- Demonstrate how structured public information can make scholarship discovery easier.
-- Match a student's profile against explicit eligibility rules.
-- Explain which known criteria fit, fail or still need checking.
-- Keep the interface accessible to students without requiring an account or collecting highly sensitive identifiers.
-- Direct students to the scheme provider for authoritative, current information.
+- Demonstrate a practical response to a student access-to-information problem.
+- Compare a student profile with explicit scheme criteria.
+- Explain which criteria match, fail, or still need confirmation.
+- Link every scheme to a government source or official application portal.
+- Keep the first version usable without an account, backend, or sensitive identity numbers.
 
-## Proposed solution
+## Proposed solution and features
 
-ScholarMatch is a responsive static website. Students enter their state, category, gender/disability status where relevant, education level, course, year, college type, percentage and approximate annual family income. The browser compares those answers with the criteria in `data/scholarships.json`, shows a reasoned status for each scheme and links to the relevant official site. Profile and saved-scheme tracking data are stored in that browser's LocalStorage.
+- Responsive landing page, three-step eligibility form, results view and scheme detail dialog.
+- Matching explanations grouped into **What fits**, **Why this does not fit**, and **Needs official verification**.
+- Search, eligibility/category/education filters, sort options and print-to-PDF.
+- Fresh/renewal, regular/distance study and other-scholarship questions for relevant rules.
+- Karnataka SSP discovery entries for the Social Welfare (SC), Tribal Welfare (ST), and Backward Classes Welfare departments. These are department-specific starting points; current thresholds and award rules must still be checked in SSP.
+- Saved schemes, persistent document checklists, official portal shortcuts and application-status tracking.
+- English, Kannada and Hindi controls for common interface text. Government scheme rules and names remain in their source language where a translation could change policy meaning.
+- Keyboard skip link, visible focus, accessible progress state, modal focus management, mobile navigation and reduced-motion support.
+- Project and privacy explanation on the website itself.
 
 ## Technology stack
 
-- HTML5 for semantic page structure and form controls.
-- CSS3 for responsive layouts, visual design, motion preferences and print styling.
-- Plain JavaScript for form validation, matching, filtering, details, bookmarks and application tracking.
-- JSON for the scheme library.
-- LocalStorage for the student profile and saved application statuses.
+- HTML5, CSS3 and plain JavaScript.
+- JSON in `data/scholarships.json` for scheme records, rule conditions, review dates and official sources.
+- Browser LocalStorage for the student profile, saved items, checklist progress, tracker state and language choice.
 
-No account, server-side database, Firebase or paid API is used. Scheme information is loaded with `fetch`, so the website should be served over HTTP rather than opened as a `file://` URL.
+No user accounts, Firebase, paid APIs or backend service are used. JSON is loaded with `fetch`, so run the site through a local web server rather than opening the HTML file directly.
 
 ## System architecture
 
 ```text
-index.html ── page sections and form
-     │
-     ├── styles.css ── responsive layout, components and print rules
-     │
-     └── app.js ── validation, matching, filters, details and LocalStorage
-             │
-             └── data/scholarships.json ── scheme records, rules and sources
+index.html ── structure, navigation, form, results, details and project info
+   ├── styles.css ── visual layout and responsive design
+   ├── improvements.css ── accessibility and additional interface styles
+   ├── app.js ── validation, rules engine, search, details and local saved state
+   ├── language.js ── English/Kannada/Hindi interface strings
+   └── data/scholarships.json ── scholarship records and reviewed official sources
 ```
 
-### Scheme data structure
+### Scheme record structure
 
-Each item in `data/scholarships.json` has an `id`, name and provider, category, education levels, summary, benefit description, explicit `criteria`, document checklist, application steps, deadline information, official source and portal links, and a verification note. `criteria` contains only rules the matcher can evaluate from collected answers. Conditions such as an institution list, admission route or certificate threshold that the form cannot verify are recorded in `unknownCriteria` and keep a passing result in **Potentially eligible** status.
+Each record has an ID, provider, category, education levels, state scope, description, benefit notes, explicit `criteria`, documents, application steps, official source and portal URLs, a review date, verification note, and unresolved conditions. Application-window fields are optional. A missing date is shown as a prompt to check the official portal. A known date is automatically labeled as ended after that date, so an old date is not shown as upcoming.
 
-The library intentionally leaves `deadline` empty where a stable, current closing date was not confirmed. A null deadline is presented as “check official portal,” not inferred from a previous cycle. Benefit summaries point students back to the current scheme rules where amounts or components depend on course, state or year.
+## Eligibility matching algorithm
 
-## How the matching algorithm works
+For each scheme the JavaScript engine compares only fields the form collects. Examples include annual-income ceiling, category, state, education level, study mode, gender, disability status, application type and other scholarship receipt.
 
-For every scheme, `app.js` evaluates its structured criteria against the submitted profile:
+1. A condition marked in the dataset is evaluated as a pass or fail when the student's answer is sufficient.
+2. A failed mandatory rule gives **Not eligible** for that scheme record and the result shows the failed reason.
+3. If no known mandatory rule fails but the scheme or profile has an unresolved condition, the result is **Potentially eligible**. Missing answers and uncollected conditions do not count as passes.
+4. **Eligible** is available only when every listed mandatory condition passes and the record has no unresolved conditions.
 
-1. Explicit rules such as annual income ceiling, category, state, education level and gender become pass or fail checks.
-2. A hard failure on a listed mandatory condition gives **Not eligible**, with the failed condition shown as the reason.
-3. If no evaluated mandatory condition fails but the record or profile has criteria that still need verification, the result is **Potentially eligible**. Missing or uncollected information is not treated as a pass.
-4. **Eligible** is reserved for records where every evaluated mandatory check passes and no unresolved condition remains. The included government schemes deliberately retain unresolved conditions, so students are directed to verify them before applying.
+The tool cannot verify certificates, institution approval, income documents, scheme sub-category, merit lists or portal state. A displayed status is a first-pass screen, not an award decision or application approval.
 
-This is a first-pass information aid, not the provider's decision engine. It does not award a scholarship, determine merit rank, validate certificates or replace portal checks.
+## Sources and review practice
 
-## Features implemented
+Scheme sources were reviewed on **30 November 2026** for this academic-project snapshot. Each record stores a review date and a 180-day recheck date; cards/details show the review date and flag an overdue source check. Some source PDFs describe prior-year rules; those records explicitly ask students to confirm the current year's rules before applying. Deadlines and scheme conditions can change without notice.
 
-- Responsive home page, navigation, process guide, benefits, scheme cards and footer.
-- Three-step form with required-field, numeric and percentage validation.
-- Rule-based matching with reasons for passed, failed and unresolved conditions.
-- Results counts, text search, status/category/education filters and sorting.
-- Scheme detail dialogs with source, documents, steps, deadline caveat and official portal link.
-- Save/remove bookmarks, local application status (Not Started, Application In Progress, Applied) and saved-only results view.
-- Browser print flow for saving results as PDF.
-- Reset control to clear profile and saved data.
-- Reduced-motion support and mobile navigation.
-- Eight discovery records for central and Karnataka scholarship programs. Records include official links and explicitly disclose where individual current-year rules need confirmation.
+Key sources include:
+
+- [National Scholarship Portal — 2026–27 scheme listings](https://scholarships.gov.in/All-Scholarships) and [PM-USP CSSS FAQ](https://scholarships.gov.in/public/schemeGuidelines/FAQ_DOHE_CSSS.pdf?v=1).
+- [AICTE Pragati/Saksham scheme information](https://aicte-qa.aicte-india.org/sites/default/files/pragatisaksham.pdf) and live listings on NSP. Check current AICTE guidelines for details.
+- [Ministry of Social Justice and Empowerment — 2025–26 Annual Report](https://socialjustice.gov.in/writereaddata/UploadFile/71441776233188.pdf), including PM YASASVI Post-Matric.
+- [Post-Matric Scholarship for SC students guidelines](https://www.socialjustice.gov.in/writereaddata/UploadFile/PMS_for_SCs_Scheme_Guidelines.pdf) and [Top Class Education for SC Students](https://socialjustice.gov.in/schemes/27).
+- [Ministry of Tribal Affairs Post-Matric Scholarship guidelines](https://tribal.nic.in/downloads/guidelines/post-matric/Post-matric-guidelines-15032023.pdf).
+- [Karnataka SSP portal](https://ssp.postmatric.karnataka.gov.in/) and the [RGUHS Karnataka SSP departmental directory](https://rguhs.ac.in/departments_details_ssp.html). The SSP records in this project are department-level discovery entries; they do not claim a single statewide income ceiling or deadline.
 
 ## Run locally
 
-Use Python's built-in static server from the project directory:
+From the project directory:
 
 ```bash
 python -m http.server 8000
 ```
 
-Then open <http://localhost:8000>. You can also use another static web server. A modern browser with JavaScript enabled is required. Google Fonts are an optional network resource; fallback fonts are declared in CSS.
+Open <http://localhost:8000>. A modern browser with JavaScript enabled is required. Google Fonts are optional; local system fonts are used as fallbacks.
 
-## Project structure
+## Privacy and limitations
 
-```text
-ScholarMatch/
-├── index.html
-├── styles.css
-├── app.js
-├── data/
-│   └── scholarships.json
-└── README.md
-```
+No Aadhaar, bank account, password, income-certificate number or account credentials are requested. The profile, bookmarks, checklist, application status and language preference are saved only in the browser's LocalStorage for this site. They are not uploaded to a server. Use **Reset profile** to clear the profile and saved scholarship data from this browser; the language preference remains.
+
+ScholarMatch is a VTU academic demonstration, not a government service. It may omit schemes, use information that becomes outdated, and cannot determine official eligibility. Income, community, disability, institution, document and course rules vary across schemes and academic years. Always follow the linked official source and portal before applying. If this public GitHub Pages project is updated, review the data and source dates again.
 
 ## Future enhancements
 
-- Verify and version each scheme against its latest official guidelines with a dated source log.
-- Add per-state departmental records and a maintained institution directory.
-- Add language choices, stronger accessibility testing and optional downloadable checklists.
-- Add user-reviewed opportunity updates without storing unnecessary personal data.
-
-## Limitations and disclaimer
-
-This is an academic demonstration and is not affiliated with a government department, AICTE or the National Scholarship Portal. Scheme rules, funding, institution lists and dates can change and may vary by state, course, academic year or applicant circumstances. Some records are discovery entries rather than fully verified scheme rules. The matcher cannot verify documents, board percentile, admission route, institution approval, family composition or certificate thresholds. It may miss schemes that are not in its small dataset. Students must read current official guidelines and confirm all details with the scheme authority before applying. No Aadhaar number, bank account, password or user account is requested. The site stores the profile and bookmarks locally in the browser; clearing browser storage removes them.
+- Add deeper, per-scheme Karnataka SSP eligibility records once current departmental guidelines are verified.
+- Add full professional Kannada/Hindi translations reviewed by fluent speakers, including scheme descriptions and accessibility announcements.
+- Add a repeatable source-review schedule and verified institution lookup.
+- Add optional downloads of saved document checklists without exposing profile information.
