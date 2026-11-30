@@ -89,11 +89,11 @@ The existing checker exports a small in-page API used by the feature module so b
 
 ## 13. Testing and results
 
-For the final feature update, `node --check` passed for `app.js`, `features.js`, `language.js` and `student-tools.js`. A temporary jsdom integration harness loaded the site through a local HTTP server and passed the full profile form (required-field error, four-step progress, review and edit retention), matching results, search empty state, bookmarks, comparison, details, share/copy URL, recently viewed, document readiness, application-update notifications, quick screening, dictionary search, accessibility and language settings, profile creation/switch/deletion, reset and print-action wiring. A second instance confirmed a shared scheme URL opens the requested detail dialog. No JavaScript errors were recorded during those flows.
+For the quality-of-life update, `node --check` passed for all six scripts. Temporary jsdom integration suites passed the full checker and existing tools plus global Ctrl+K search and result navigation, search history, copy details, bookmark undo, theme, text size, contrast, reduced motion, saved sorting, per-profile draft autosave and recovery, language, backup export, valid and invalid backup import, local toast states, speech read-aloud, first-run tour skip/restart, keyboard shortcuts, last-page resume, profile isolation, destructive-action confirmations and reset. No unexpected JavaScript errors were recorded.
 
-Static checks validated the JSON structure, ten unique scheme IDs, official-source and portal URL formats, unique fixed HTML IDs, local page/assets and matching metadata. The local HTTP server returned 200 for the page, scripts, stylesheets, scholarship JSON, legal pages and 404 document. `git diff --check` passed.
+Microsoft Edge layout runs at 1440, 900, 390 and 320 CSS pixels confirmed the navbar, tour dialog and hero fit without horizontal page overflow. The service worker controlled the page and served the cached Privacy page after the browser went offline. Local HTTP checks returned 200 for the home page, scripts, stylesheets, data, legal/help pages and custom 404. JSON and unique scheme IDs were checked; `git diff --check` passed.
 
-jsdom does not calculate layout or reproduce a real browser, so visual desktop/tablet/mobile rendering, actual native sharing, print preview and device-specific keyboard/screen-reader behavior still need a manual browser pass. No student responses or field-study results are claimed.
+The automated browser pass does not verify physical-device screen readers, native share sheets or print preview. No student responses or field-study results are claimed.
 
 ## 14. Community impact
 

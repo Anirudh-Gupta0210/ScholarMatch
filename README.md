@@ -26,6 +26,10 @@ Students often have to search multiple government portals to find financial assi
 - Local notification center for saved deadlines, checklist gaps, application changes and new library records. It does not receive live government updates.
 - Multiple browser-local student profiles with separate bookmarks and application planning state; status-only document readiness (no file uploads); share/copy links that open the relevant scheme.
 - Privacy, Disclaimer, About and Help pages, settings for accessibility/language/profile management, a custom 404 page and back-to-top control.
+- Ctrl+K global search across scholarship records, site sections, FAQs and guides; recent searches and keyboard navigation.
+- Persistent light/dark theme, adjustable type size, reduced motion, last-page resume, saved sort order and autosaved eligibility drafts.
+- Undo for removed bookmarks, copy/share scheme actions, first-visit guided tour and browser speech read-aloud.
+- Validated JSON profile/data export and restore, selective local data clearing, browser storage usage and an offline cache for the app shell and scheme library.
 - English, Kannada, Hindi and Telugu controls for common interface text. Government scheme rules and names remain in their source language where a translation could change policy meaning.
 - Keyboard skip link, visible focus, accessible progress state, modal focus management, mobile navigation and reduced-motion support.
 - Project and privacy explanation on the website itself.
@@ -43,6 +47,7 @@ No user accounts, Firebase, paid APIs or backend service are used. JSON is loade
 - `index.html`, the original stylesheets and `app.js` provide the landing page, four-step checker, results and scheme details.
 - `features.js` and `features.css` provide the existing comparison, checklist, tracker, reports and community tools.
 - `student-tools.js` and `student-tools.css` add the dashboard, profile manager and local planning tools.
+- `qol.js` and `qol.css` add global search, saved preferences, draft recovery, tour, backup/restore, toasts and accessibility helpers; `sw.js` caches the app shell for offline visits.
 - `data/scholarships.json` remains the single source of scholarship records and rules.
 - `privacy.html`, `disclaimer.html`, `about.html`, `help.html` and `404.html` are static information pages.
 
