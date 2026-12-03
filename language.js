@@ -33,7 +33,7 @@
   if (!languagePicker) return;
   const originals = new WeakMap();
   let language = 'en';
-  try{language=localStorage.getItem('scholarmatch.language')||'en';}catch{}
+  try{language=localStorage.getItem('scholarmatch.language')||'en';}catch(error){console.warn('ScholarMatch language preference is unavailable; using English.',error);}
   const phrases = Object.keys(labels.kn).sort((a,b)=>b.length-a.length);
   function translateText(node) {
     if (!originals.has(node)) originals.set(node,node.nodeValue);
@@ -64,7 +64,7 @@
     document.documentElement.lang=language;
     document.title=language==='kn'?'ScholarMatch — ವಿದ್ಯಾರ್ಥಿವೇತನ ಹುಡುಕಾಟ':language==='hi'?'ScholarMatch — छात्रवृत्ति खोज':language==='te'?'ScholarMatch — విద్యార్థి వేతన శోధన':'ScholarMatch — Find support for your next step';
     languagePicker.value=language;
-    try{localStorage.setItem('scholarmatch.language',language);}catch{}
+    try{localStorage.setItem('scholarmatch.language',language);}catch(error){console.warn('Could not save the ScholarMatch language preference.',error);}
     translateTree(document.body);
   }
   languagePicker.addEventListener('change',()=>setLanguage(languagePicker.value));

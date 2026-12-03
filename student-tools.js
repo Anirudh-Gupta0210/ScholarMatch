@@ -8,7 +8,19 @@
  function dataNow(){const d={};DATA.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)d[k]=v});return d}
  function snapshot(){if(!profiles||!active())return;Object.assign(active(),{profile:api.profile||null,saved:api.saved||{},data:dataNow()});write(PK,profiles)}
  function restoreData(p){DATA.forEach(k=>localStorage.removeItem(k));Object.entries(p.data||{}).forEach(([k,v])=>localStorage.setItem(k,v))}
- function start(){api=window.ScholarMatch;if(!api?.schemes?.length)return;profiles=read(PK,null);if(!profiles?.items?.length){const p=fresh(api.profile?.name||'My profile');p.profile=api.profile||null;p.saved=api.saved||{};p.data=dataNow();profiles={version:1,activeId:p.id,items:[p]};write(PK,profiles)}const p=active();build();bind();applyPrefs();if(api.profile!==p.profile||JSON.stringify(api.saved)!==JSON.stringify(p.saved))activate(p.id,false);render();api.shareScheme=shareScheme;const shared=new URLSearchParams(location.search).get('scholarship');if(shared&&api.schemes.some(s=>s.id===shared))api.showDetails(shared)}
+ function start(){
+  api=window.ScholarMatch;if(!api?.schemes?.length)return;
+  try{
+   profiles=read(PK,null);
+   if(!profiles||!Array.isArray(profiles.items)||!profiles.items.length||!profiles.items.every(p=>p&&typeof p.id==='string'&&p.data&&typeof p.data==='object')){
+    const p=fresh(api.profile?.name||'My profile');p.profile=api.profile||null;p.saved=api.saved||{};p.data=dataNow();profiles={version:1,activeId:p.id,items:[p]};write(PK,profiles);
+   }
+   const p=active();build();bind();applyPrefs();if(api.profile!==p.profile||JSON.stringify(api.saved)!==JSON.stringify(p.saved))activate(p.id,false);render();api.shareScheme=shareScheme;const shared=new URLSearchParams(location.search).get('scholarship');if(shared&&api.schemes.some(s=>s.id===shared))api.showDetails(shared)
+  }catch(error){
+   console.error('ScholarMatch dashboard could not be initialized.',error);
+   const mount=$('#studentDashboardMount');if(mount)mount.innerHTML='<div class="empty-state" role="alert"><b>Your dashboard could not be loaded.</b> Refresh this page to try again. Your saved data has not been cleared.</div>';
+  }
+ }
  function activate(id,save=true){if(save)snapshot();const p=profiles.items.find(x=>x.id===id);if(!p)return;profiles.activeId=id;restoreData(p);switching=true;api.activateProfile(p.profile,p.saved);switching=false;write(PK,profiles);render();document.dispatchEvent(new CustomEvent('scholarmatch:profile-switched',{detail:{id}}))}
  function sync(){if(switching)return;snapshot();render()}
  const ask=(title,msg)=>window.ScholarMatchConfirm?window.ScholarMatchConfirm(title,msg):Promise.resolve(confirm(msg));

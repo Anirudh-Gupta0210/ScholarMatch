@@ -1,4 +1,4 @@
-const CACHE = 'scholarmatch-shell-v7';
+const CACHE = 'scholarmatch-shell-v8';
 const BASE = new URL('./', self.registration.scope);
 const FILES = [
   './', 'index.html', 'styles.css', 'improvements.css', 'features.css', 'student-tools.css', 'qol.css', 'routing.css',

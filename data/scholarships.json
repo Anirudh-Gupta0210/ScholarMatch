@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "lastReviewed": "2026-11-30",
-  "note": "Demonstration dataset reviewed against listed official sources on 2026-11-30. Scheme records can lag portal changes; a status is only a first-pass screen.",
+  "lastReviewed": "2026-12-03",
+  "note": "Selected 2026-27 National Scholarship Portal application windows were rechecked on 2026-12-03. Other scheme records retain their individual source-review dates. Scheme records can lag portal changes; a status is only a first-pass screen.",
   "schemes": [
     {
       "id": "pm-usp-csss",
@@ -41,19 +41,19 @@
         "Apply through the National Scholarship Portal and follow institute verification instructions."
       ],
       "deadline": null,
-      "deadlineNote": "The NSP 2026-27 listing gave 30 November 2026 as the fresh-application closing date. Check NSP for extensions or a new cycle.",
+      "deadlineNote": "The NSP 2026-27 listing showed student applications open through 31 December 2026 when checked on 3 December. Confirm the live listing before applying.",
       "sourceUrl": "https://scholarships.gov.in/public/schemeGuidelines/FAQ_DOHE_CSSS.pdf?v=1",
       "portalUrl": "https://scholarships.gov.in/",
       "sourceLabel": "NSP 2025–26 FAQ and scheme guidelines",
       "verification": "official-source; confirm current-year rules",
-      "lastVerified": "2026-11-30",
+      "lastVerified": "2026-12-03",
       "unknownCriteria": [
         "Fresh applicants must be above the 80th percentile in their Class XII board stream; this profile does not collect board-wise percentile.",
         "Confirm first-year/fresh applicant conditions, recognized regular-course status, and that no other scholarship or fee reimbursement is being received."
       ],
       "academicYear": "2026-27",
-      "applicationWindowEnd": "2026-11-30",
-      "reviewDue": "2027-05-29",
+      "applicationWindowEnd": "2026-12-31",
+      "reviewDue": "2027-06-01",
       "applicationSourceUrl": "https://scholarships.gov.in/All-Scholarships",
       "applicationSourceLabel": "National Scholarship Portal - Academic Year 2026-27 scheme listing",
       "addedDate": "2026-11-30"
@@ -96,19 +96,19 @@
         "Complete institute verification."
       ],
       "deadline": null,
-      "deadlineNote": "The NSP 2026-27 listing showed 30 November 2026 for student applications. Check NSP for extensions or a new cycle.",
+      "deadlineNote": "The NSP 2026-27 listing showed student applications open through 31 December 2026 when checked on 3 December. Confirm the live listing before applying.",
       "sourceUrl": "https://aicte-qa.aicte-india.org/sites/default/files/pragatisaksham.pdf",
       "portalUrl": "https://scholarships.gov.in/",
       "sourceLabel": "AICTE Pragati scheme information",
       "verification": "official-source; confirm current-year rules",
-      "lastVerified": "2026-11-30",
+      "lastVerified": "2026-12-03",
       "unknownCriteria": [
         "First-year admission through centralized counselling and AICTE approval of the course/institution are not checked here.",
         "The profile does not collect the family girl-child limit or qualifying-exam merit details; check the current AICTE notice."
       ],
       "academicYear": "2026-27",
-      "applicationWindowEnd": "2026-11-30",
-      "reviewDue": "2027-05-29",
+      "applicationWindowEnd": "2026-12-31",
+      "reviewDue": "2027-06-01",
       "applicationSourceUrl": "https://scholarships.gov.in/All-Scholarships",
       "applicationSourceLabel": "National Scholarship Portal - Academic Year 2026-27 scheme listing",
       "addedDate": "2026-11-30"
@@ -149,19 +149,19 @@
         "Apply through the current notified portal and complete institute verification."
       ],
       "deadline": null,
-      "deadlineNote": "The NSP 2026-27 listing showed 30 November 2026 for student applications. Check NSP for extensions or a new cycle.",
+      "deadlineNote": "The NSP 2026-27 listing showed student applications open through 31 December 2026 when checked on 3 December. Confirm the live listing before applying.",
       "sourceUrl": "https://aicte-qa.aicte-india.org/sites/default/files/ps_faq.pdf",
       "portalUrl": "https://scholarships.gov.in/",
       "sourceLabel": "AICTE Pragati/Saksham FAQ",
       "verification": "official-source; confirm current-year rules",
-      "lastVerified": "2026-11-30",
+      "lastVerified": "2026-12-03",
       "unknownCriteria": [
         "The profile does not verify the current disability certificate threshold and its documentation.",
         "First-year admission through centralized counselling and AICTE approval of the course/institution are not checked here."
       ],
       "academicYear": "2026-27",
-      "applicationWindowEnd": "2026-11-30",
-      "reviewDue": "2027-05-29",
+      "applicationWindowEnd": "2026-12-31",
+      "reviewDue": "2027-06-01",
       "applicationSourceUrl": "https://scholarships.gov.in/All-Scholarships",
       "applicationSourceLabel": "National Scholarship Portal - Academic Year 2026-27 scheme listing",
       "addedDate": "2026-11-30"
@@ -347,21 +347,21 @@
         "Apply using the portal and dates in the official notice."
       ],
       "deadline": null,
-      "deadlineNote": "The NSP 2026-27 listing gave 30 November 2026 as the student application closing date. Check NSP for extensions or the next cycle.",
+      "deadlineNote": "The NSP 2026-27 listing showed student applications open through 31 December 2026 when checked on 3 December. Confirm the live listing before applying.",
       "sourceUrl": "https://socialjustice.gov.in/writereaddata/UploadFile/71441776233188.pdf",
       "portalUrl": "https://scholarships.gov.in/",
       "sourceLabel": "Ministry of Social Justice and Empowerment Annual Report 2025-26, Top Class Education for SC Students",
       "verification": "verify current institution list and rules",
-      "lastVerified": "2026-11-30",
+      "lastVerified": "2026-12-03",
       "unknownCriteria": [
         "Admission must be to an institution on the Ministry’s current empanelled list and within available course slots. The list and merit/slot criteria are not checked here.",
         "Confirm the current-year application window and course conditions on NSP."
       ],
       "academicYear": "2026-27",
-      "reviewDue": "2027-05-29",
+      "reviewDue": "2027-06-01",
       "applicationSourceUrl": "https://scholarships.gov.in/All-Scholarships",
       "applicationSourceLabel": "National Scholarship Portal - Academic Year 2026-27 scheme listing",
-      "applicationWindowEnd": "2026-11-30",
+      "applicationWindowEnd": "2026-12-31",
       "addedDate": "2026-11-30"
     },
     {
@@ -587,10 +587,10 @@
     },
     {
       "id": "nsp-application-dates",
-      "title": "National Scholarship Portal ? Academic Year 2026-27 application windows",
+      "title": "National Scholarship Portal - Academic Year 2026-27 application windows",
       "url": "https://scholarships.gov.in/All-Scholarships",
-      "checkedOn": "2026-11-30",
-      "reviewDue": "2027-05-29",
+      "checkedOn": "2026-12-03",
+      "reviewDue": "2027-06-01",
       "supports": [
         "pm-usp-csss",
         "aicte-pragati",

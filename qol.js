@@ -117,7 +117,7 @@
   }
   function ready() {
     buildOverlay(); if (navigator.onLine === false) $('#qolOffline').hidden = false;
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(error => console.warn('ScholarMatch offline support could not be registered.', error));
     initializeTools(); if (!initialized) document.addEventListener('scholarmatch:ready', initializeTools, { once: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready, { once: true }); else ready();

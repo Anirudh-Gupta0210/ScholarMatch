@@ -25,9 +25,17 @@
       if (translated && el.childElementCount === 0) el.textContent = translated;
     });
   }
-  document.addEventListener('scholarmatch:ready', init);
+  document.addEventListener('scholarmatch:ready', initializeFeatures);
   let attempts = 0;
-  (function waitForSchemeLibrary(){if(window.ScholarMatch?.schemes?.length)init();else if(attempts++<160)setTimeout(waitForSchemeLibrary,25);})();
+  (function waitForSchemeLibrary(){if(window.ScholarMatch?.schemes?.length)initializeFeatures();else if(attempts++<160)setTimeout(waitForSchemeLibrary,25);})();
+  function initializeFeatures() {
+    try { init(); }
+    catch (error) {
+      console.error('ScholarMatch tools could not be initialized.', error);
+      const mount = $('#featureMount');
+      if (mount) mount.innerHTML = '<div class="empty-state" role="alert"><b>Scholarship tools could not be loaded.</b> Refresh this page. Your saved data has not been cleared.</div>';
+    }
+  }
   function init() {
     if (window.__scholarMatchFeaturesReady) return;
     window.__scholarMatchFeaturesReady = true;
