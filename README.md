@@ -40,7 +40,7 @@ Students often have to search multiple government portals to find financial assi
 - JSON in `data/scholarships.json` for scheme records, rule conditions, review dates and official sources.
 - Browser LocalStorage for profiles, bookmarks, checklist/readiness states, application records, recent views, preferences and language choice.
 
-No user accounts, Firebase, paid APIs or backend service are used. JSON is loaded with `fetch`, so run the site through a local web server rather than opening the HTML file directly.
+There is no online authentication, Firebase, paid API or backend service. The account-type selector creates clearly labelled local demo profiles in this browser; it does not create secure online accounts. JSON is loaded with `fetch`, so run the site through a local web server rather than opening the HTML file directly.
 
 ## System architecture
 
@@ -91,7 +91,7 @@ Open <http://localhost:8000>. A modern browser with JavaScript enabled is requir
 
 ## Privacy and limitations
 
-No Aadhaar, bank account, password, income-certificate number or account credentials are requested. The profile, bookmarks, checklist, application status and language preference are saved only in the browser's LocalStorage for this site. They are not uploaded to a server. Use **Reset profile** to clear the active profile's saved matching and planning data. Use **Settings > Reset all ScholarMatch data** to clear all ScholarMatch LocalStorage entries on this browser.
+No Aadhaar, bank account, password, income-certificate number or account credentials are requested. Profiles, bookmarks, checklist, application status and language preference are saved only in this browser's LocalStorage; they are not uploaded to a server. Each local demo profile keeps its own planning data. A student may explicitly share an eligibility report with counsellor / mentor profiles on this browser; it omits name and contact details and can be revoked. Anyone with access to this browser may see a shared report. Institution profiles cannot view those reports. Use **Reset profile** to clear the active profile's saved matching and planning data. Use **Settings > Reset all ScholarMatch data** to clear all ScholarMatch LocalStorage entries on this browser.
 
 ScholarMatch is a VTU academic demonstration, not a government service. It may omit schemes, use information that becomes outdated, and cannot determine official eligibility. Income, community, disability, institution, document and course rules vary across schemes and academic years. Always follow the linked official source and portal before applying. If this public GitHub Pages project is updated, review the data and source dates again.
 
@@ -133,7 +133,7 @@ The added workspace in `features.js` uses the same `data/scholarships.json` reco
 
 `features.js` renders the comparison, checklist, deadline, assistant, tracker, insight, report, guide, feedback, regional discovery, survey and FAQ components. It consumes the existing `window.ScholarMatch` matcher API and the centralized JSON records; it does not maintain a second scheme list. `features.css` extends the existing design system and includes mobile and print layouts. The language picker supports English, Kannada, Hindi and Telugu for interface text; translation coverage is partial and should be reviewed before formal use.
 
-LocalStorage includes the active `scholarmatch.profile.v1` and `scholarmatch.saved.v1` values, profile snapshots in `scholarmatch.profiles.v1`, checklist and application records, document readiness, recently viewed schemes, dismissed local notifications, accessibility preferences and the language setting. Profile-specific values remain in this browser and are not aggregated by a server. **Reset profile** clears the active profile's matching/planning state; Settings can clear all ScholarMatch LocalStorage values.
+LocalStorage includes the active `scholarmatch.profile.v1` and `scholarmatch.saved.v1` values, profile snapshots in `scholarmatch.profiles.v1`, checklist and application records, document readiness, recently viewed schemes, dismissed local notifications, accessibility preferences and the language setting. Profile-specific values remain in this browser and are not aggregated by a server. `scholarmatch.sharedReports.v1` contains only reports a student explicitly shared with local counsellor profiles; sharing is revocable, and institution profiles cannot view reports. **Reset profile** clears the active profile's matching/planning state; Settings can clear all ScholarMatch LocalStorage values.
 
 ## Testing and limitations
 

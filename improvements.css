@@ -36,6 +36,22 @@
 .form-step input:focus-visible,.form-step select:focus-visible{outline-offset:1px}
 .modal-block a{color:#526ed1;text-decoration:underline;text-underline-offset:2px}
 .modal-backdrop[hidden]{display:none!important}
+.account-register{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px;box-shadow:0 8px 25px #35416b0d}
+.account-register>h3{font:700 18px Manrope;margin:8px 0 4px}.account-register>p,.role-summary p{font-size:11px;line-height:1.7;color:var(--muted)}
+.account-type-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.account-type-card{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0;padding:17px;border:1px solid #e7e9f1;border-radius:12px;background:#fff;cursor:pointer}
+.account-type-card:has(input:checked){border-color:#9ba9e8;background:#f8f8ff;box-shadow:0 0 0 2px #6678d51a}
+.account-type-card input{position:absolute;top:13px;right:13px;accent-color:#6176dc}.account-type-card b{font:700 13px Manrope;padding-right:18px}.account-type-card small{font-size:10px;line-height:1.6;color:var(--muted)}
+.account-card-badge{align-self:flex-start;background:#edf7f1;color:#39856a;font-size:9px;font-weight:700;padding:4px 7px;border-radius:99px}
+.account-register-fields{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.account-register-fields label{display:grid;gap:5px;min-width:180px;font-size:10px;font-weight:600;color:var(--ink)}.account-register-fields input{border:1px solid #e7e9f1;border-radius:8px;padding:10px;font:inherit}.role-summary{padding:17px 19px;margin:0 0 15px;background:#f8f8ff;border:1px solid #e8eaf4;border-radius:12px}.role-summary h3{font:700 15px Manrope;margin:0 0 7px}.role-summary p:last-of-type{margin-bottom:0}.student-tool-card[hidden],#featureSuite[hidden]{display:none!important}
+.result-card,.scheme-card,.step{border-color:#e7e9f1}
+.share-result-btn{border:1px solid #e7e9f1;background:#fff;color:#626fba;border-radius:8px;padding:8px 11px;font-size:9px;font-weight:700;cursor:pointer}
+.share-result-btn:hover{background:#f5f6ff}
+.eligibility-legend{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;color:#52586f;font-size:10px}
+.eligibility-legend span{padding:5px 9px;border-radius:999px;font-weight:700}.legend-match{background:#e8f7f0;color:#278769}.legend-no-match{background:#fff0f1;color:#c45966}.legend-verify{background:#fff4e5;color:#a96c19}
+.share-report-control{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:10px}.share-report-control label{display:flex;gap:8px;align-items:flex-start;max-width:650px;font-size:10px;line-height:1.6;color:var(--muted)}.share-report-control input{accent-color:#6176dc;flex:none;margin-top:2px}.shared-report{border-top:1px solid #e8eaf2;padding:12px 0}.shared-report small{display:block;color:var(--muted);font-size:9px;margin-top:4px}.shared-report p,.shared-report li{font-size:10px;line-height:1.6;color:var(--muted)}.shared-report ul{padding-left:18px}
+@media(max-width:700px){.account-type-cards{grid-template-columns:1fr}.account-register{padding:16px}.account-register-fields{align-items:stretch}.account-register-fields label,.account-register-fields .button{width:100%;box-sizing:border-box}}
+@media(max-width:700px){.share-report-control{align-items:stretch;flex-direction:column}}
 .result-metrics,.results-top{scroll-margin-top:20px}
 @media(max-width:900px){.project-layout{grid-template-columns:1fr;gap:22px}}
 @media(max-width:700px){.language-picker select{max-width:90px;padding:8px 5px}.project-layout h2{font-size:27px}.project-cards{grid-template-columns:1fr}.project-cards article:first-child{grid-column:auto}.source-date{line-height:1.5}}
